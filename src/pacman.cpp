@@ -297,3 +297,71 @@ bool pacman::operator==(pacman const& rhs) const{
 bool pacman::operator!=(pacman const& rhs) const{
     return !(*this == rhs);
 }
+
+pacman::iterator::iterator(node* ptr): m_ptr(ptr) {}
+
+typename pacman::iterator::reference
+pacman::iterator::operator*(){
+    return m_ptr->gs;
+}
+typename pacman::iterator::pointer
+pacman::iterator::operator->(){
+    return &(m_ptr->gs);
+}
+pacman::iterator&
+pacman::iterator::operator++(){
+    m_ptr = m_ptr->next;
+    return *this;
+}
+pacman::iterator
+pacman::iterator::operator++(int){
+    iterator tmp = *this;
+    m_ptr = m_ptr->next;
+    return tmp;
+}
+bool pacman::iterator::operator==(iterator const& rhs) const{
+    return m_ptr == rhs.m_ptr;
+}
+bool pacman::iterator::operator!=(iterator const& rhs) const{
+    return m_ptr != rhs.m_ptr;
+}
+
+pacman::const_iterator::const_iterator(node const* ptr): m_ptr(ptr) {}
+typename pacman::const_iterator::reference
+pacman::const_iterator::operator*() const{
+    return m_ptr->gs;
+}
+typename pacman::const_iterator::pointer
+pacman::const_iterator::operator->() const{
+    return &(m_ptr->gs);
+}
+pacman::const_iterator&
+pacman::const_iterator::operator++(){
+    m_ptr = m_ptr->next;
+    return *this;
+}
+pacman::const_iterator
+pacman::const_iterator::operator++(int){
+    const_iterator tmp = *this;
+    m_ptr = m_ptr->next;
+    return tmp;
+}
+bool pacman::const_iterator::operator==(const_iterator const& rhs) const{
+    return m_ptr == rhs.m_ptr;
+}
+bool pacman::const_iterator::operator!=(const_iterator const& rhs) const{
+    return m_ptr != rhs.m_ptr;
+}
+
+pacman::iterator pacman::begin(){
+    return iterator(m_head);
+}
+pacman::iterator pacman::end(){
+    return nullptr;
+}
+pacman::const_iterator pacman::begin() const{
+    return const_iterator(m_head);
+}
+pacman::const_iterator pacman::end() const{
+    return nullptr;
+}
