@@ -91,6 +91,13 @@ game_state::~game_state(){
     }
 }
 
+uint32_t game_state::get_size() const{return m_size;}
+uint32_t game_state::get_score() const{return m_score;}
+uint32_t game_state::get_lives() const{return m_lives;}
+uint32_t game_state::get_pellets_left() const{return m_pellets_left;}
+uint32_t game_state::get_panic_countdown() const{return m_panic_countdown;}
+bool game_state::win() const{return m_pellets_left==0;}
+
 pacman::pacman() :
     m_size(0), m_length(0), m_head(nullptr), m_tail(nullptr) {}
 
