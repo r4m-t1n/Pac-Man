@@ -123,6 +123,31 @@ void game_state::set_lives(uint32_t lives){m_lives = lives;}
 void game_state::set_pellets_left(uint32_t pellets_left){m_pellets_left=pellets_left;}
 void game_state::set_panic_countdown(uint32_t panic_countdown){m_panic_countdown=panic_countdown;}
 
+cell_type& game_state::operator()(uint32_t i, uint32_t j){
+    if (i >= m_size)
+        throw pacman_exception(
+            "[ERROR]: the accesed row is not in the range of the grid, current size of rows  is " +
+            std::to_string(m_size));
+    if (j >= m_size)
+        throw pacman_exception(
+            "[ERROR]: the accesed column is not in the range of the grid, current size of columns  is " +
+            std::to_string(m_size));
+
+    return m_grid[i][j];
+}
+cell_type game_state::operator()(uint32_t i, uint32_t j) const{
+    if (i >= m_size)
+        throw pacman_exception(
+            "[ERROR]: the accesed row is not in the range of the grid, current size of rows  is " +
+            std::to_string(m_size));
+    if (j >= m_size)
+        throw pacman_exception(
+            "[ERROR]: the accesed column is not in the range of the grid, current size of columns  is " +
+            std::to_string(m_size));
+
+    return m_grid[i][j];
+}
+
 pacman::pacman() :
     m_size(0), m_length(0), m_head(nullptr), m_tail(nullptr) {}
 
