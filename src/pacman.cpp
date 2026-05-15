@@ -277,3 +277,23 @@ bool pacman::empty() const{return m_length==0;}
 
 game_state const& pacman::front() const{return m_head->gs;}
 game_state const& pacman::back() const{return m_tail->gs;}
+
+bool pacman::operator==(pacman const& rhs) const{
+    if ((m_size != rhs.m_size) ||
+        (m_length != rhs.m_length))
+        return false;
+    
+    node* curr = m_head;
+    node* curr_other = rhs.m_head;
+
+    while (curr){
+        if (curr->gs != curr_other->gs)
+            return false;
+        curr = curr->next;
+        curr_other = curr_other->next;
+    }
+    return true;
+}
+bool pacman::operator!=(pacman const& rhs) const{
+    return !(*this == rhs);
+}
