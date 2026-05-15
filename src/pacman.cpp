@@ -168,6 +168,15 @@ bool game_state::operator!=(game_state const& rhs) const{
     return !(*this == rhs);
 }
 
+
+
+
+
+
+
+
+
+
 pacman::pacman() :
     m_size(0), m_length(0), m_head(nullptr), m_tail(nullptr) {}
 
@@ -261,3 +270,10 @@ pacman::~pacman(){
         delete tmp;
     }
 }
+
+uint32_t pacman::size() const{return m_size;}
+uint32_t pacman::length() const{return m_length;}
+bool pacman::empty() const{return m_length==0;}
+
+game_state const& pacman::front() const{return m_head->gs;}
+game_state const& pacman::back() const{return m_tail->gs;}
