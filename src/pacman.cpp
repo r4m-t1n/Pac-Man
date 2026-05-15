@@ -1,0 +1,186 @@
+#include "../include/pacman.hpp"
+
+
+game_state::game_state() : 
+    m_size(0), m_score(0), m_lives(0), m_pellets_left(0),
+    m_panic_countdown(0), m_grid(nullptr) {}
+
+game_state::game_state(uint32_t s) : game_state() {
+    if (s!=0){
+        if ((( (s & (s-1) )==0) && (s >= 4)) ){ // I learned this "AND trick" in computer-architectures course :D
+            set_size(s);
+        }
+        else 
+            throw pacman_exception("[ERROR]: the entered size is not a positive power of 2 (greater than 4)");
+    }
+}
+
+game_state::game_state(game_state const& rhs):
+    game_state() {
+    *this = rhs;
+}
+
+game_state::game_state(game_state&& rhs):
+    game_state() {
+    *this = std::move(rhs);
+}
+
+game_state& game_state::operator=(game_state const& rhs){
+    if (this != &rhs){
+        if (m_grid){
+            for (uint32_t i=0; i<m_size; i++){
+                delete[] m_grid[i];
+            }
+            delete[] m_grid;
+        }
+
+        m_size = rhs.m_size;
+        m_score = rhs.m_score;
+        m_lives = rhs.m_lives;
+        m_pellets_left = rhs.m_pellets_left;
+        m_panic_countdown = rhs.m_panic_countdown;
+        if (m_size == 0)
+            m_grid = nullptr;
+        else {
+            m_grid = new cell_type*[m_size];
+            for (uint32_t i=0; i<m_size; i++){
+                m_grid[i] = new cell_type[m_size];
+                for (uint32_t j=0; j<m_size; j++){
+                    m_grid[i][j] = rhs.m_grid[i][j];
+                }
+            }
+        }
+    }
+
+    return *this;
+}
+
+game_state& game_state::operator=(game_state&& rhs){
+    if (this != &rhs){
+        if (m_grid){
+            for (uint32_t i=0; i<m_size; i++){
+                delete[] m_grid[i];
+            }
+            delete[] m_grid;
+        }
+
+        m_size = rhs.m_size;
+        m_score = rhs.m_score;
+        m_lives = rhs.m_lives;
+        m_pellets_left = rhs.m_pellets_left;
+        m_panic_countdown = rhs.m_panic_countdown;
+        m_grid = rhs.m_grid;
+
+        rhs.m_size = 0;
+        rhs.m_score = 0;
+        rhs.m_lives = 0;
+        rhs.m_pellets_left = 0;
+        rhs.m_panic_countdown = 0;
+        rhs.m_grid = nullptr;
+    }
+
+    return *this;
+}
+
+game_state::~game_state(){
+    if (m_grid){
+        for (uint32_t i=0; i<m_size; i++){
+            delete[] m_grid[i];
+        }
+        delete[] m_grid;
+    }
+}
+
+pacman::pacman() :
+    m_size(0), m_length(0), m_head(nullptr), m_tail(nullptr) {}
+
+pacman::pacman(uint32_t size): pacman() {
+    if (size==0 || (( (size & (size-1) )==0) && (size >= 4)) ) // I learned this "AND trick" in computer-architectures course :D
+        m_size = size;
+    else 
+        throw pacman_exception("[ERROR]: the entered size is not a positive power of 2 (greater than 4)");
+}
+
+pacman::pacman(pacman const& rhs):
+    pacman() {
+    *this = rhs;
+}
+
+
+pacman::pacman(pacman&& rhs):
+    pacman(){
+    *this = std::move(rhs);
+}
+
+
+pacman& pacman::operator=(pacman const& rhs){
+    if (this != &rhs){
+        if (m_head){
+            while (m_head){
+                node* tmp = m_head;
+                m_head = m_head->next;
+                delete tmp;
+            }
+            m_tail = nullptr;
+        }
+
+        m_size = rhs.m_size;
+        m_length = rhs.m_length;
+
+        if (rhs.m_length == 0)
+            m_head = m_tail = nullptr;
+        else {
+            m_head = new node{rhs.m_head->gs, nullptr};
+
+            node* curr = m_head;
+            node* curr_other = rhs.m_head->next;
+
+            while (curr_other){
+                node* new_node = new node{curr_other->gs, nullptr};
+
+                curr->next = new_node;
+                curr = curr->next;
+
+                curr_other = curr_other->next;
+            }
+            m_tail = curr;
+        }
+    }
+
+    return *this;
+}
+
+
+pacman& pacman::operator=(pacman&& rhs){
+    if (this != &rhs){
+        if (m_head){
+            while (m_head){
+                node* tmp = m_head;
+                m_head = m_head->next;
+                delete tmp;
+            }
+            m_tail = nullptr;
+        }
+
+        m_size = rhs.m_size;
+        m_length = rhs.m_length;
+        m_head = rhs.m_head;
+        m_tail = rhs.m_tail;
+
+        rhs.m_size = 0;
+        rhs.m_length = 0;
+        rhs.m_head = nullptr;
+        rhs.m_tail = nullptr;
+    }
+
+    return *this;
+}
+
+
+pacman::~pacman(){
+    while (m_head){
+        node* tmp = m_head;
+        m_head = m_head->next;
+        delete tmp;
+    }
+}
