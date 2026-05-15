@@ -148,6 +148,26 @@ cell_type game_state::operator()(uint32_t i, uint32_t j) const{
     return m_grid[i][j];
 }
 
+bool game_state::operator==(game_state const& rhs) const{
+    if ((m_size != rhs.m_size) ||
+        (m_score != rhs.m_score) ||
+        (m_lives != rhs.m_lives) ||
+        (m_pellets_left != rhs.m_pellets_left) ||
+        (m_panic_countdown != rhs.m_panic_countdown))
+        return false;
+
+    for (uint32_t i=0; i<m_size; i++){
+        for (uint32_t j=0; j<m_size; j++){
+            if (m_grid[i][j] != rhs.m_grid[i][j])
+                return false;
+        }
+    }
+    return true;
+}
+bool game_state::operator!=(game_state const& rhs) const{
+    return !(*this == rhs);
+}
+
 pacman::pacman() :
     m_size(0), m_length(0), m_head(nullptr), m_tail(nullptr) {}
 
