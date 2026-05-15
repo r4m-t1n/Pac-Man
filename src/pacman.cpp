@@ -98,11 +98,36 @@ uint32_t game_state::get_pellets_left() const{return m_pellets_left;}
 uint32_t game_state::get_panic_countdown() const{return m_panic_countdown;}
 bool game_state::win() const{return m_pellets_left==0;}
 
+void game_state::set_size(uint32_t s){
+    if (m_grid)
+        throw pacman_exception("[ERROR]: set_size() is called on a non-empty game_state");
+    
+    else if (!(s==0 || (( (s & (s-1) )==0) && (s >= 4))) )
+        throw pacman_exception("[ERROR]: the entered size is not a positive power of 2 (greater than 4)");
+
+    m_size = s;
+    if (s==0)
+        m_grid = nullptr;
+    else {
+        m_grid = new cell_type*[s];
+        for (uint32_t i=0; i<s; i++){
+            m_grid[i] = new cell_type[s];
+            for (uint32_t j=0; j<s; j++){
+                m_grid[i][j] = cell_type::empty;
+            }
+        }
+    }
+}
+void game_state::set_score(uint32_t score){m_score = score;}
+void game_state::set_lives(uint32_t lives){m_lives = lives;}
+void game_state::set_pellets_left(uint32_t pellets_left){m_pellets_left=pellets_left;}
+void game_state::set_panic_countdown(uint32_t panic_countdown){m_panic_countdown=panic_countdown;}
+
 pacman::pacman() :
     m_size(0), m_length(0), m_head(nullptr), m_tail(nullptr) {}
 
 pacman::pacman(uint32_t size): pacman() {
-    if (size==0 || (( (size & (size-1) )==0) && (size >= 4)) ) // I learned this "AND trick" in computer-architectures course :D
+    if (size==0 || (( (size & (size-1) )==0) && (size >= 4)) )
         m_size = size;
     else 
         throw pacman_exception("[ERROR]: the entered size is not a positive power of 2 (greater than 4)");
