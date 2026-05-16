@@ -168,10 +168,70 @@ bool game_state::operator!=(game_state const& rhs) const{
     return !(*this == rhs);
 }
 
+void game_state::print_ascii_art(std::ostream& os) const{
+    for (uint32_t i=0; i<m_size; i++){
+        os << "____";
+    }
+    os << std::endl;
+    for (uint32_t i=0; i<m_size; i++){
+        for (uint32_t j=0; j<m_size; j++){
+            os << "| ";
+            switch((*this)(i, j)){
+                case cell_type::empty:
+                    os << "  ";
+                    break;
+
+                case cell_type::ghost1:
+                    os << "ᗣ ";
+                    break;
+
+                case cell_type::ghost2:
+                    os << "ᗣ ";
+                    break;
+
+                case cell_type::ghost3:
+                    os << "ᗣ ";
+                    break;
+
+                case cell_type::ghost4:
+                    os << "ᗣ ";
+                    break;
+
+                case cell_type::pacman:
+                    os << "ᗧ ";
+                    break;
+
+                case cell_type::pellet:
+                    os << ". ";
+                    break;
+
+                case cell_type::power_pellet:
+                    os << "0 ";
+                    break;
+
+                case cell_type::wall:
+                    os << "- ";
+                    break;
+            }
+        }
+        os << "|" << std::endl;
+        for (uint32_t i=0; i<m_size; i++){
+            os << "____";
+        }
+        os << std::endl;
+    }
+}
 
 
-
-
+void pacman::print_ascii_art(std::ostream& os) const{
+    node* cur = m_head;
+    while (cur){
+        os << "==================================" << std::endl;
+        cur->gs.print_ascii_art(os);
+        os << std::endl;
+        cur = cur->next;
+    }
+}
 
 
 
