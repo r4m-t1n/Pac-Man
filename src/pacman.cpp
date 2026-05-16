@@ -391,3 +391,203 @@ void pacman::push_back(game_state const& gs){
 
     m_length++;
 }
+
+bool is_ghost(cell_type square){
+    return  (square==cell_type::ghost1) || 
+            (square==cell_type::ghost2) ||
+            (square==cell_type::ghost3) ||
+            (square==cell_type::ghost4);
+}
+
+void collect_pellets(game_state& gs){
+    gs.set_pellets_left(
+        gs.get_pellets_left()-1
+    );
+    gs.set_score(
+        gs.get_score()+10
+    );
+}
+void collect_power_pellets(game_state& gs){
+    gs.set_pellets_left(
+        gs.get_pellets_left()-1
+    );
+    gs.set_score(
+        gs.get_score()+50
+    );
+    gs.set_panic_countdown(PANIC_RESET);
+}
+
+uint32_t ghosts_score_before_eat(const game_state& gs){
+    uint32_t size = gs.get_size();
+    uint32_t scores = 0;
+    uint32_t ghosts = 0;
+
+    for (uint32_t i=0; i<size; i++){
+        for (uint32_t j=0; j<size; j++){
+            if (is_ghost(gs(i, j))) ghosts++;
+        }
+    }
+    for (uint32_t i=0; i<4-ghosts+1; i++){
+        if (!scores)
+            scores = 200;
+        else
+            scores*=2; 
+    }
+    return scores;
+}
+
+void reset_characters(game_state& gs){
+    uint32_t size = gs.get_size();
+
+    int i_indices[5] = {-1, -1, -1, -1, -1};
+    int j_indices[5] = {-1, -1, -1, -1, -1};
+
+    for (uint32_t i=0; i<size; i++){
+        for (uint32_t j=0; j<size; j++){
+            switch (gs(i, j)){
+                case cell_type::pacman:
+                    if (gs(size/2, size/2) == cell_type::pellet)
+                        collect_pellets(gs);
+                    else if (gs(size/2, size/2) == cell_type::power_pellet)
+                        collect_power_pellets(gs);
+                    gs(size/2, size/2) = cell_type::empty;
+                    i_indices[0] = i;
+                    j_indices[0] = j;
+                    break;
+                case cell_type::ghost1:
+                    i_indices[1] = i;
+                    j_indices[1] = j;
+                    break;
+                case cell_type::ghost2:
+                    i_indices[2] = i;
+                    j_indices[2] = j;
+                    break;
+                case cell_type::ghost3:
+                    i_indices[3] = i;
+                    j_indices[3] = j;
+                    break;
+                case cell_type::ghost4:
+                    i_indices[4] = i;
+                    j_indices[4] = j;
+                    break;
+            }
+        }
+    }
+
+    int c = 0;
+    if (i_indices[c] != -1)
+        std::swap(gs(i_indices[c], j_indices[c]), gs(size/2, size/2));
+    c++;
+
+    if (i_indices[c] != -1)
+        std::swap(gs(i_indices[c], j_indices[c]), gs(0, 0));
+    c++;
+
+    if (i_indices[c] != -1)
+        std::swap(gs(i_indices[c], j_indices[c]), gs(0, size-1));
+    c++;
+
+    if (i_indices[c] != -1)
+        std::swap(gs(i_indices[c], j_indices[c]), gs(size-1, 0));
+    c++;
+
+    if (i_indices[c] != -1)
+        std::swap(gs(i_indices[c], j_indices[c]), gs(size-1, size-1));
+    c++;
+}
+
+void pacman::move(cell_type who, int delta_i, int delta_j){
+
+    if (empty())
+        throw pacman_exception("[ERROR]: there is no history to be updated");
+
+    if (!(
+        (delta_i == 1 && delta_j == 0) ||
+        (delta_i == 0 && delta_j == 1) ||
+        (delta_i == -1 && delta_j == 0) ||
+        (delta_i == 0 && delta_j == -1)))
+        throw pacman_exception(
+            std::string("[ERROR]: invalid moves, delta_i=") +
+            std::to_string(delta_i) + ", delta_j=" + std::to_string(delta_j));
+
+    if (!(who == cell_type::pacman || is_ghost(who)))
+        throw pacman_exception("[ERROR]: Invalid cell_type to move");
+
+    game_state new_game_state = m_tail->gs;
+
+    uint32_t i, j;
+    bool found = false;
+    for (i=0; i<m_size; i++){
+        for (j=0; j<m_size; j++){
+            if (new_game_state(i, j) == who){
+                found = true;
+                break;
+            }
+        }
+        if (found) break;
+    }
+    if (!found)
+        throw pacman_exception("[ERROR]: who is not found in the grid");
+
+    cell_type& current_square = new_game_state(i, j);
+
+    if ((new_game_state.get_panic_countdown()>0))
+        new_game_state.set_panic_countdown(
+            new_game_state.get_panic_countdown()-1
+        );
+
+    uint32_t new_i = delta_i == -1? i-1 : i + delta_i;
+    uint32_t new_j = delta_j == -1? j-1 : j + delta_j;
+
+    if ((new_i < m_size) && (new_j < m_size)){
+        if (new_game_state(new_i, new_j) != cell_type::wall){
+            i = new_i;
+            j = new_j;
+        }
+    }
+
+    cell_type& next_square = new_game_state(i, j);
+
+    if ((is_ghost(next_square) && current_square==cell_type::pacman) ||
+        (is_ghost(current_square) && next_square==cell_type::pacman) ){
+        if (new_game_state.get_panic_countdown() == 0){
+            uint32_t current_lives = new_game_state.get_lives();
+            new_game_state.set_lives(
+                current_lives == 0 ? 0 : current_lives - 1
+            );
+            reset_characters(new_game_state);
+        } else {
+            new_game_state.set_score(
+                new_game_state.get_score() + ghosts_score_before_eat(new_game_state)
+            );
+            next_square = cell_type::empty;
+            reset_characters(new_game_state);
+        }
+    }
+
+    else if (who == cell_type::pacman){
+        current_square = cell_type::empty;
+        if (next_square == cell_type::pellet){
+            collect_pellets(new_game_state);
+        }
+        else if (next_square == cell_type::power_pellet){
+            collect_power_pellets(new_game_state);
+        }
+        next_square = who;
+    }
+
+    else if (is_ghost(who)){
+        if (next_square == cell_type::pellet)
+            std::swap(current_square, next_square);
+        else if (next_square == cell_type::power_pellet)
+            std::swap(current_square, next_square);
+        else if (is_ghost(next_square))
+            current_square = who;
+        else{
+            current_square = cell_type::empty;
+            next_square = who;
+        }
+    }
+
+    push_back(new_game_state);
+}
