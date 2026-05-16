@@ -499,45 +499,36 @@ uint32_t ghosts_score_before_eat(const game_state& gs){
 void reset_characters(game_state& gs){
     uint32_t size = gs.get_size();
 
-    int i_indices[5] = {-1, -1, -1, -1, -1};
-    int j_indices[5] = {-1, -1, -1, -1, -1};
+    int i_indices[4] = {-1, -1, -1, -1};
+    int j_indices[4] = {-1, -1, -1, -1};
 
     for (uint32_t i=0; i<size; i++){
         for (uint32_t j=0; j<size; j++){
             switch (gs(i, j)){
                 case cell_type::pacman:
-                    if (gs(size/2, size/2) == cell_type::pellet)
-                        collect_pellets(gs);
-                    else if (gs(size/2, size/2) == cell_type::power_pellet)
-                        collect_power_pellets(gs);
-                    gs(size/2, size/2) = cell_type::empty;
+                    gs(i, j) = cell_type::empty;
+                    break;
+                case cell_type::ghost1:
                     i_indices[0] = i;
                     j_indices[0] = j;
                     break;
-                case cell_type::ghost1:
+                case cell_type::ghost2:
                     i_indices[1] = i;
                     j_indices[1] = j;
                     break;
-                case cell_type::ghost2:
+                case cell_type::ghost3:
                     i_indices[2] = i;
                     j_indices[2] = j;
                     break;
-                case cell_type::ghost3:
+                case cell_type::ghost4:
                     i_indices[3] = i;
                     j_indices[3] = j;
-                    break;
-                case cell_type::ghost4:
-                    i_indices[4] = i;
-                    j_indices[4] = j;
                     break;
             }
         }
     }
 
     int c = 0;
-    if (i_indices[c] != -1)
-        std::swap(gs(i_indices[c], j_indices[c]), gs(size/2, size/2));
-    c++;
 
     if (i_indices[c] != -1)
         std::swap(gs(i_indices[c], j_indices[c]), gs(0, 0));
@@ -554,6 +545,12 @@ void reset_characters(game_state& gs){
     if (i_indices[c] != -1)
         std::swap(gs(i_indices[c], j_indices[c]), gs(size-1, size-1));
     c++;
+
+    if (gs(size/2, size/2) == cell_type::pellet)
+        collect_pellets(gs);
+    else if (gs(size/2, size/2) == cell_type::power_pellet)
+        collect_power_pellets(gs);
+    gs(size/2, size/2) = cell_type::pacman;
 }
 
 void pacman::move(cell_type who, int delta_i, int delta_j){
@@ -620,7 +617,10 @@ void pacman::move(cell_type who, int delta_i, int delta_j){
             new_game_state.set_score(
                 new_game_state.get_score() + ghosts_score_before_eat(new_game_state)
             );
-            next_square = cell_type::empty;
+            if (is_ghost(current_square))
+                current_square = cell_type::empty;
+            else if (current_square == cell_type::pacman)
+                next_square = cell_type::empty;
             reset_characters(new_game_state);
         }
     }
