@@ -210,8 +210,6 @@ TEST_F(MoveTest, GhostToPellets){
 
     EXPECT_EQ(test_pacman.back().get_score(), 0);
     EXPECT_EQ(test_pacman.back().get_pellets_left(), 6);
-
-    test_pacman.print_ascii_art(std::cout);
 }
 
 TEST_F(MoveTest, PacmanToGhostNoPanic){
@@ -263,5 +261,57 @@ TEST_F(MoveTest, PacmanToGhostWithPanic){
 
     EXPECT_EQ(test_pacman.back().get_lives(), 3);
     EXPECT_EQ(test_pacman.back().get_score(), 260);
+    EXPECT_EQ(test_pacman.back().get_panic_countdown(), PANIC_RESET-3);
+}
+
+TEST_F(MoveTest, GhostToPacmanNoPanic){
+
+    EXPECT_EQ(cell_type::ghost4, test_pacman.back()(3, 3));
+    EXPECT_EQ(test_pacman.back().get_score(), 0);
+    EXPECT_EQ(test_pacman.back().get_lives(), 3);
+    EXPECT_EQ(test_pacman.back().get_panic_countdown(), 0);
+
+    EXPECT_NO_THROW(test_pacman.move(cell_type::ghost4, -1, 0));
+    EXPECT_EQ(cell_type::pacman, test_pacman.back()(2, 2));
+    EXPECT_EQ(cell_type::ghost4, test_pacman.back()(2, 3));
+
+    EXPECT_NO_THROW(test_pacman.move(cell_type::ghost4, 0, -1));
+    EXPECT_EQ(cell_type::pacman, test_pacman.back()(2, 2));
+    EXPECT_EQ(cell_type::ghost4, test_pacman.back()(3, 3));
+
+    EXPECT_EQ(test_pacman.back().get_lives(), 2);
+    EXPECT_EQ(test_pacman.back().get_score(), 0);
+    EXPECT_EQ(test_pacman.back().get_panic_countdown(), 0);
+}
+
+TEST_F(MoveTest, GhostToPacmanWithPanic){
+
+    EXPECT_EQ(cell_type::ghost4, test_pacman.back()(3, 3));
+    EXPECT_EQ(test_pacman.back().get_score(), 0);
+    EXPECT_EQ(test_pacman.back().get_lives(), 3);
+    EXPECT_EQ(test_pacman.back().get_panic_countdown(), 0);
+    EXPECT_EQ(test_pacman.back().get_pellets_left(), 6);
+
+    EXPECT_NO_THROW(test_pacman.move(cell_type::pacman, 0, -1));
+    EXPECT_EQ(cell_type::pacman, test_pacman.back()(2, 1));
+    EXPECT_EQ(test_pacman.back().get_score(), 50);
+    EXPECT_EQ(test_pacman.back().get_lives(), 3);
+    EXPECT_EQ(test_pacman.back().get_pellets_left(), 5);
+    EXPECT_EQ(test_pacman.back().get_panic_countdown(), PANIC_RESET);
+
+    EXPECT_NO_THROW(test_pacman.move(cell_type::ghost4, -1, 0));
+    EXPECT_EQ(cell_type::pacman, test_pacman.back()(2, 1));
+    EXPECT_EQ(cell_type::ghost4, test_pacman.back()(2, 3));
+
+    EXPECT_NO_THROW(test_pacman.move(cell_type::ghost4, 0, -1));
+    EXPECT_EQ(cell_type::pacman, test_pacman.back()(2, 1));
+    EXPECT_EQ(cell_type::ghost4, test_pacman.back()(2, 2));
+
+    EXPECT_NO_THROW(test_pacman.move(cell_type::ghost4, 0, -1));
+    EXPECT_EQ(cell_type::pacman, test_pacman.back()(2, 2));
+    EXPECT_NE(cell_type::ghost4, test_pacman.back()(3, 3));
+
+    EXPECT_EQ(test_pacman.back().get_lives(), 3);
+    EXPECT_EQ(test_pacman.back().get_score(), 250);
     EXPECT_EQ(test_pacman.back().get_panic_countdown(), PANIC_RESET-3);
 }
