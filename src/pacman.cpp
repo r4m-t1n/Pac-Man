@@ -1,5 +1,16 @@
+#include <thread>
+
 #include "../include/pacman.hpp"
 
+constexpr auto CLEAR_SCREEN = "\033[2J";
+constexpr auto RESET_TOP_LEFT = "\033[H";
+constexpr auto RESET = "\033[0m";
+constexpr auto YELLOW = "\033[38;5;226m";
+constexpr auto RED = "\033[38;5;196m";
+constexpr auto PINK = "\033[38;5;213m";
+constexpr auto CYAN = "\033[38;5;51m";
+constexpr auto ORANGE = "\033[38;5;208m";
+constexpr auto BLUE = "\033[48;5;21m";
 
 game_state::game_state() : 
     m_size(0), m_score(0), m_lives(0), m_pellets_left(0),
@@ -169,67 +180,69 @@ bool game_state::operator!=(game_state const& rhs) const{
 }
 
 void game_state::print_ascii_art(std::ostream& os) const{
+    for (uint32_t i=0; i<m_size+2; i++){
+		std::cout << BLUE << "   " << RESET;
+	}
+	std::cout<< std::endl;
     for (uint32_t i=0; i<m_size; i++){
-        os << "____";
-    }
-    os << std::endl;
-    for (uint32_t i=0; i<m_size; i++){
+		std::cout<< BLUE << "   " << RESET;
         for (uint32_t j=0; j<m_size; j++){
-            os << "| ";
             switch((*this)(i, j)){
                 case cell_type::empty:
-                    os << "  ";
+                    std::cout << "   ";
                     break;
 
                 case cell_type::ghost1:
-                    os << "ᗣ ";
+                    std::cout << RED << " ᗣ " << RESET;
                     break;
 
                 case cell_type::ghost2:
-                    os << "ᗣ ";
+                    std::cout << PINK << " ᗣ " << RESET;
                     break;
 
                 case cell_type::ghost3:
-                    os << "ᗣ ";
+                    std::cout << CYAN << " ᗣ " << RESET;
                     break;
 
                 case cell_type::ghost4:
-                    os << "ᗣ ";
+                    std::cout << ORANGE << " ᗣ " << RESET;
                     break;
 
                 case cell_type::pacman:
-                    os << "ᗧ ";
+                    std::cout << YELLOW << " ᗧ " << RESET;
                     break;
 
                 case cell_type::pellet:
-                    os << ". ";
+                    std::cout << " . ";
                     break;
 
                 case cell_type::power_pellet:
-                    os << "0 ";
+                    std::cout << " ● ";
                     break;
 
                 case cell_type::wall:
-                    os << "- ";
+                    std::cout << BLUE << "   " << RESET;
                     break;
             }
         }
-        os << "|" << std::endl;
-        for (uint32_t i=0; i<m_size; i++){
-            os << "____";
-        }
-        os << std::endl;
+		std::cout << BLUE << "   " << RESET << std::endl;
     }
+	for (uint32_t i=0; i<m_size+2; i++){
+		std::cout << BLUE << "   " << RESET;
+	}
+	std::cout<<std::endl;
 }
 
 
 void pacman::print_ascii_art(std::ostream& os) const{
     node* cur = m_head;
+    std::cout<< CLEAR_SCREEN << RESET_TOP_LEFT;
     while (cur){
-        os << "==================================" << std::endl;
         cur->gs.print_ascii_art(os);
         os << std::endl;
         cur = cur->next;
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::cout << CLEAR_SCREEN << RESET_TOP_LEFT;
     }
 }
 
