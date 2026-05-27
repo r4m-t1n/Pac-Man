@@ -671,57 +671,28 @@ void check(char given, char expected){
     }
 }
 
+bool end_of_pacman(std::istream& is){
+    char c=0;
+
+    is>>c;
+
+    if (c=='<'){
+        c = is.peek();
+        if (c == '/'){
+            is.putback('<');
+            return true;
+        }
+    }
+    is.putback('<');
+    return false;
+}
+
 /*
+PC => <pacman size="S"> GAMES </pacman>
+GAMES => GS | GS GAMES
 GS => <game_state atts> QNode </gamestate>
 QNode => <node type="T"/> | <node> QNode QNode QNode QNode </node>
 */
-
-
-void GS(std::istream& is, game_state& gs){
-    std::string s;
-    int c=0;
-    is >> s;
-    if (s != "<game_state ")
-        throw pacman_exception("[ERROR]: invalid tags in xml");
-
-    for (int i=0; i<5; i++){
-        s.clear();
-        int val = 0;
-        std::getline(is, s, '"');
-        is >> c;
-        is >> val >> c;
-        check (c, '"');
-
-        if (s == "score=\"")
-            gs.set_score(val);
-        else if (s == "lives=\"")
-            gs.set_lives(val);
-        else if (s == "size=\"")
-            gs.set_size(val);
-        else if (s == "pellets_left=\"")
-            gs.set_pellets_left(val);
-        else if (s == "panic_countdown=\"")
-            gs.set_panic_countdown(val);
-        else
-            throw pacman_exception("[ERROR]: invalid attributes in xml");
-    }
-
-    is >> c;
-    check (c, '>');
-
-    is >> c;
-    is.putback(c);
-    if (c == '/')
-        return;
-
-    QNodes(is, gs, 0, 0, gs.get_size());
-
-    is >> s;
-    if (s != "</game_state>" && s != "/>")
-        throw pacman_exception("[ERROR]: invalid tags in xml");
-}
-
-//QNode => <node type="T"/> | <node> QNode QNode QNode QNode </node>
 
 void QNodes(std::istream& is, game_state& gs, uint32_t r, uint32_t c, uint32_t size){
     std::string s;
@@ -775,7 +746,82 @@ void QNodes(std::istream& is, game_state& gs, uint32_t r, uint32_t c, uint32_t s
         throw pacman_exception("[ERROR]: invalid tags in xml");
 }
 
+std::istream& operator>>(std::istream& is, game_state& gs){
+    std::string s;
+    int c=0;
+    is >> s;
+    if (s != "<game_state ")
+        throw pacman_exception("[ERROR]: invalid tags in xml");
+
+    for (int i=0; i<5; i++){
+        s.clear();
+        int val = 0;
+        std::getline(is, s, '"');
+        is >> c;
+        is >> val >> c;
+        check (c, '"');
+
+        if (s == "score=\"")
+            gs.set_score(val);
+        else if (s == "lives=\"")
+            gs.set_lives(val);
+        else if (s == "size=\"")
+            gs.set_size(val);
+        else if (s == "pellets_left=\"")
+            gs.set_pellets_left(val);
+        else if (s == "panic_countdown=\"")
+            gs.set_panic_countdown(val);
+        else
+            throw pacman_exception("[ERROR]: invalid attributes in xml");
+    }
+
+    is >> c;
+    check (c, '>');
+
+    is >> c;
+    is.putback(c);
+    if (c == '/')
+        return;
+
+    QNodes(is, gs, 0, 0, gs.get_size());
+
+    is >> s;
+    if (s != "</game_state>" && s != "/>")
+        throw pacman_exception("[ERROR]: invalid tags in xml");
+}
+
+std::istream& operator>>(std::istream& is, pacman& g){
+    std::string s;
+    char c=0;
+
+    is >> s;
+
+    if (s!="<pacman")
+        throw pacman_exception("[ERROR]: invalid tags in xml");
+    
+    s.clear();
+    std::getline(is, s, '"');
+    is >> c;
+    int size=0;
+    is >> size;
+    is >> c; check (c, '"');
+    is >> c; check (c, '>');
+
+    while (!end_of_pacman(is)){
+        game_state gs;
+        is >> gs;
+        g.push_back(gs);
+    }
+    is >> s;
+    if (s!="</pacman>")
+        throw pacman_exception("[ERROR]: invalid tags in xml");
+
+}
+
+std::ostream& operator<<(std::ostream& os, game_state const& gs){
+    
+}
+
 std::ostream& operator<<(std::ostream& os, pacman const& g){
     
 }
-std::istream& operator>>(std::istream& is, pacman& g);
