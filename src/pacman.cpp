@@ -696,7 +696,7 @@ QNode => <node type="T"/> | <node> QNode QNode QNode QNode </node>
 
 void QNodes(std::istream& is, game_state& gs, uint32_t r, uint32_t c, uint32_t size){
     std::string s;
-    char c=0;
+    char ch=0;
     is >> s;
 
     if (s == "<node"){
@@ -705,15 +705,15 @@ void QNodes(std::istream& is, game_state& gs, uint32_t r, uint32_t c, uint32_t s
         if (s != "type=")
             throw pacman_exception("[ERROR]: invalid attributes in xml");
         
-        is >> c;
-        check(c, '"');
+        is >> ch;
+        check(ch, '"');
 
         s.clear();
         std::getline(is, s, '"');
 
-        is >> c;
-        is >> c; check(c, '/');
-        is >> c; check(c, '>');
+        is >> ch;
+        is >> ch; check(ch, '/');
+        is >> ch; check(ch, '>');
 
         cell_type type;
 
@@ -808,12 +808,12 @@ std::istream& operator>>(std::istream& is, game_state& gs){
     }
 
     is >> c;
-    check (c, '>');
+    check (c, '/');
 
     is >> c;
     is.putback(c);
-    if (c == '/')
-        return;
+    if (c == '>')
+        return is;
 
     QNodes(is, gs, 0, 0, gs.get_size());
 
