@@ -11,11 +11,6 @@ class MoveTest : public ::testing::Test{
         void SetUp() override;
 };
 
-std::ostream& operator<<(std::ostream& os, const game_state& gs){
-    os << "[game_state object]";
-    return os;
-}
-
 MoveTest::MoveTest() :
     test_game_state(4), test_pacman(4) {}
 
