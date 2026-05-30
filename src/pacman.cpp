@@ -787,6 +787,9 @@ std::istream& operator>>(std::istream& is, game_state& gs){
         int val = 0;
         std::getline(is>>std::ws, s, '"');
 
+        is >> val >> c;
+        check (c, '"');
+
         if (s == "score=")
             gs.set_score(val);
         else if (s == "lives=")
@@ -799,9 +802,6 @@ std::istream& operator>>(std::istream& is, game_state& gs){
             gs.set_panic_countdown(val);
         else
             throw pacman_exception("[ERROR]: invalid attributes in xml: \"" +s+ "\"");
-        
-        is >> val >> c;
-        check (c, '"');
     }
 
     is >> c;
