@@ -688,10 +688,31 @@ bool end_of_pacman(std::istream& is){
     return false;
 }
 
+void skip_node(std::istream& is){
+    std::string s;
+    char ch=0;
+    is >> s;
+
+    if (s == "<node"){
+        while (is.get(ch)){
+            if (ch == '>') break;
+        }
+    } else if (s =="<node>"){
+        skip_node(is);
+        skip_node(is);
+        skip_node(is);
+        skip_node(is);
+        is >> s;
+    } else {
+        throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"<game_state\" but given: \"" +s+ "\"");
+    }
+}
+
 /*
 PC => <pacman size="S"> GAMES </pacman>
 GAMES => GS | GS GAMES
-GS => <game_state atts> QNode </gamestate>
+GS => <game_state atts> QNode_List </game_state> | <game_state zero_atts/>
+QNode_List => QNode | QNode QNode QNode QNode
 QNode => <node type="T"/> | <node> QNode QNode QNode QNode </node>
 */
 
@@ -810,7 +831,24 @@ std::istream& operator>>(std::istream& is, game_state& gs){
     
     check(c, '>');
 
-    QNodes(is, gs, 0, 0, gs.get_size());
+    std::streampos start = is.tellg();
+    skip_node(is);
+
+    std::string tag;
+    is >> tag;
+
+    is.clear();
+    is.seekg(start);
+
+    if (tag == "</game_state"){
+        QNodes(is, gs, 0, 0, gs.get_size());
+    } else {
+        uint32_t size = gs.get_size()/2;
+        QNodes(is, gs, 0, 0, size);
+        QNodes(is, gs, 0, size, size);
+        QNodes(is, gs, size, 0, size);
+        QNodes(is, gs, size, size, size);
+    }
 
     is >> s;
     if (s != "</game_state>" && s != "/>")
