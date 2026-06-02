@@ -443,15 +443,17 @@ void pacman::push_back(game_state const& gs){
 
     uint32_t gs_size = gs.get_size();
 
-    if ((gs(gs_size/2, gs_size/2) == cell_type::wall) ||
-        (gs(0, 0) == cell_type::wall) ||
-        (gs(0, gs_size-1) == cell_type::wall) ||
-        (gs(gs_size-1, 0) == cell_type::wall) ||
-        (gs(gs_size-1, gs_size-1) == cell_type::wall))
-        throw pacman_exception("[ERROR]: there is a wall in the forbidden squares");
+    if (gs_size != 0){
+        if ((gs(gs_size/2, gs_size/2) == cell_type::wall) ||
+            (gs(0, 0) == cell_type::wall) ||
+            (gs(0, gs_size-1) == cell_type::wall) ||
+            (gs(gs_size-1, 0) == cell_type::wall) ||
+            (gs(gs_size-1, gs_size-1) == cell_type::wall))
+            throw pacman_exception("[ERROR]: there is a wall in the forbidden squares");
 
-    if ((m_size != 0) && (m_size != gs_size))
-        throw pacman_exception("[ERROR]: the size of the input game_state is not equal to the size of pacman history");
+        if ((m_size != 0) && (m_size != gs_size))
+            throw pacman_exception("[ERROR]: the size of the input game_state is not equal to the size of pacman history");
+    }
 
     node* new_node = new node{gs, nullptr};
     if (!m_head){
@@ -826,8 +828,10 @@ std::istream& operator>>(std::istream& is, game_state& gs){
     }
 
     is >> c;
-    if (c == '/' && is.peek()=='>')
+    if (c == '/' && is.peek()=='>'){
+        is >> c;
         return is;
+    }
     
     check(c, '>');
 
@@ -840,7 +844,7 @@ std::istream& operator>>(std::istream& is, game_state& gs){
     is.clear();
     is.seekg(start);
 
-    if (tag == "</game_state"){
+    if (tag == "</game_state>"){
         QNodes(is, gs, 0, 0, gs.get_size());
     } else {
         uint32_t size = gs.get_size()/2;
