@@ -181,68 +181,68 @@ bool game_state::operator!=(game_state const& rhs) const{
 
 void game_state::print_ascii_art(std::ostream& os) const{
     for (uint32_t i=0; i<m_size+2; i++){
-		std::cout << BLUE << "   " << RESET;
+		os << BLUE << "   " << RESET;
 	}
-	std::cout<< std::endl;
+	os << std::endl;
     for (uint32_t i=0; i<m_size; i++){
-		std::cout<< BLUE << "   " << RESET;
+		os << BLUE << "   " << RESET;
         for (uint32_t j=0; j<m_size; j++){
             switch((*this)(i, j)){
                 case cell_type::empty:
-                    std::cout << "   ";
+                    os << "   ";
                     break;
 
                 case cell_type::ghost1:
-                    std::cout << RED << " ᗣ " << RESET;
+                    os << RED << " ᗣ " << RESET;
                     break;
 
                 case cell_type::ghost2:
-                    std::cout << PINK << " ᗣ " << RESET;
+                    os << PINK << " ᗣ " << RESET;
                     break;
 
                 case cell_type::ghost3:
-                    std::cout << CYAN << " ᗣ " << RESET;
+                    os << CYAN << " ᗣ " << RESET;
                     break;
 
                 case cell_type::ghost4:
-                    std::cout << ORANGE << " ᗣ " << RESET;
+                    os << ORANGE << " ᗣ " << RESET;
                     break;
 
                 case cell_type::pacman:
-                    std::cout << YELLOW << " ᗧ " << RESET;
+                    os << YELLOW << " ᗧ " << RESET;
                     break;
 
                 case cell_type::pellet:
-                    std::cout << " . ";
+                    os << " . ";
                     break;
 
                 case cell_type::power_pellet:
-                    std::cout << " ● ";
+                    os << " ● ";
                     break;
 
                 case cell_type::wall:
-                    std::cout << BLUE << "   " << RESET;
+                    os << BLUE << "   " << RESET;
                     break;
             }
         }
-		std::cout << BLUE << "   " << RESET << std::endl;
+		os << BLUE << "   " << RESET << std::endl;
     }
 	for (uint32_t i=0; i<m_size+2; i++){
-		std::cout << BLUE << "   " << RESET;
+		os << BLUE << "   " << RESET;
 	}
-	std::cout<<std::endl;
+	os <<std::endl;
 }
 
 
 void pacman::print_ascii_art(std::ostream& os) const{
     node* cur = m_head;
-    std::cout<< CLEAR_SCREEN << RESET_TOP_LEFT;
+    os << CLEAR_SCREEN << RESET_TOP_LEFT;
     while (cur){
         cur->gs.print_ascii_art(os);
         os << std::endl;
         cur = cur->next;
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
-        std::cout << CLEAR_SCREEN << RESET_TOP_LEFT;
+        os << CLEAR_SCREEN << RESET_TOP_LEFT;
     }
 }
 
@@ -538,6 +538,8 @@ void reset_characters(game_state& gs){
                 case cell_type::ghost4:
                     i_indices[3] = i;
                     j_indices[3] = j;
+                    break;
+                default:
                     break;
             }
         }
@@ -876,7 +878,7 @@ std::istream& operator>>(std::istream& is, pacman& g){
         throw pacman_exception("[ERROR]: invalid attributes in xml, expected: \"size=\" but given: \"" +s+ "\"");
     }
 
-    int size=0;
+    uint32_t size=0;
     is >> size;
     is >> c; check (c, '"');
     is >> c; check (c, '>');
