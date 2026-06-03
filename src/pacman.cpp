@@ -766,7 +766,7 @@ void QNodes(std::istream& is, game_state& gs, uint32_t r, uint32_t c, uint32_t s
         throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"<node\" but given: \"" +s+ "\"");
 }
 
-void print_QNodes(std::ostream& os, const game_state& gs, uint32_t r, uint32_t c, uint32_t size){
+void print_QNodes(std::ostream& os, const game_state& gs, uint32_t r, uint32_t c, uint32_t size, bool main_node = false){
     bool same_type = true;
     cell_type type = gs(r, c);
     for (uint32_t i=r; i<r+size && same_type; i++){
@@ -789,12 +789,12 @@ void print_QNodes(std::ostream& os, const game_state& gs, uint32_t r, uint32_t c
         else throw pacman_exception("[ERROR]: invalid cell_type");
         os << "<node type=\"" << type_name << "\"/>";
     } else {
-        os << "<node>";
-        print_QNodes(os, gs, r, c, size/2);
-        print_QNodes(os, gs, r, c+(size/2), size/2);
-        print_QNodes(os, gs, r+(size/2), c, size/2);
-        print_QNodes(os, gs, r+(size/2), c+(size/2), size/2);
-        os << "</node>";
+        if (!main_node) os << "<node>";
+        print_QNodes(os, gs, r, c, size/2, false);
+        print_QNodes(os, gs, r, c+(size/2), size/2, false);
+        print_QNodes(os, gs, r+(size/2), c, size/2, false);
+        print_QNodes(os, gs, r+(size/2), c+(size/2), size/2, false);
+        if (!main_node) os << "</node>";
     }
 }
 
@@ -907,7 +907,7 @@ std::ostream& operator<<(std::ostream& os, game_state const& gs){
         "\" panic_countdown=\"" << gs.get_panic_countdown() << "\">" <<
         std::endl;
 
-    print_QNodes(os, gs, 0, 0, gs.get_size());
+    print_QNodes(os, gs, 0, 0, gs.get_size(), true);
 
     os << "</game_state>";
 
