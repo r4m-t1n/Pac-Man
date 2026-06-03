@@ -148,3 +148,87 @@ TEST(XML_Tests, Example4){
     }
 
 }
+
+TEST(XML_Tests, Example5){
+
+    pacman test_pacman;
+
+    std::ifstream is(std::string(TEST_DIR) + "xml_examples/example5.xml");
+
+    is >> test_pacman;
+
+    EXPECT_EQ(test_pacman.size(), 16);
+
+    game_state gs1 = test_pacman.front();
+    EXPECT_EQ(gs1.get_size(), 16);
+    EXPECT_EQ(gs1.get_score(), 0);
+    EXPECT_EQ(gs1.get_lives(), 3);
+    EXPECT_EQ(gs1.get_pellets_left(), 0);
+    EXPECT_EQ(gs1.get_panic_countdown(), 0);
+
+    game_state gs2 = test_pacman.back();
+    EXPECT_EQ(gs2.get_size(), 16);
+    EXPECT_EQ(gs2.get_score(), 20);
+    EXPECT_EQ(gs2.get_lives(), 2);
+    EXPECT_EQ(gs2.get_pellets_left(), 0);
+    EXPECT_EQ(gs2.get_panic_countdown(), 0);
+
+    for (uint32_t i=0; i<16; i++){
+        for (uint32_t j=0; j<16; j++){
+            EXPECT_EQ(gs1(i, j), cell_type::empty);
+        }
+    }
+    for (uint32_t i=0; i<16; i++){
+        for (uint32_t j=0; j<16; j++){
+            EXPECT_EQ(gs2(i, j), cell_type::empty);
+        }
+    }
+}
+
+TEST(XML_Tests, Example6){
+
+    pacman test_pacman;
+
+    std::ifstream is(std::string(TEST_DIR) + "xml_examples/example6.xml");
+
+    is >> test_pacman;
+
+    EXPECT_EQ(test_pacman.size(), 0);
+
+    game_state gs1 = test_pacman.front();
+    EXPECT_EQ(gs1.get_size(), 0);
+    EXPECT_EQ(gs1.get_score(), 0);
+    EXPECT_EQ(gs1.get_lives(), 0);
+    EXPECT_EQ(gs1.get_pellets_left(), 0);
+    EXPECT_EQ(gs1.get_panic_countdown(), 0);
+
+    game_state gs2 = test_pacman.back();
+    EXPECT_EQ(gs2.get_size(), 0);
+    EXPECT_EQ(gs2.get_score(), 0);
+    EXPECT_EQ(gs2.get_lives(), 0);
+    EXPECT_EQ(gs2.get_pellets_left(), 0);
+    EXPECT_EQ(gs2.get_panic_countdown(), 0);
+}
+
+TEST(XML_Tests, Example7){
+
+    pacman test_pacman;
+
+    std::ifstream is(std::string(TEST_DIR) + "xml_examples/example7.xml");
+
+    EXPECT_THROW(is >> test_pacman, pacman_exception); // because the size of pacman is not equal to the size of game_states
+}
+
+TEST(XML_Tests, Example8){
+
+    pacman test_pacman;
+
+    std::ifstream is(std::string(TEST_DIR) + "xml_examples/example8.xml");
+
+    is >> test_pacman;
+
+    EXPECT_EQ(test_pacman.size(), 0);
+
+    EXPECT_EQ(test_pacman.front().get_size(), 0);
+    EXPECT_EQ(test_pacman.back().get_size(), 32);
+}
