@@ -768,7 +768,10 @@ void QNodes(std::istream& is, game_state& gs, uint32_t r, uint32_t c, uint32_t s
         throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"<node\" but given: \"" +s+ "\"");
 }
 
-void print_QNodes(std::ostream& os, const game_state& gs, uint32_t r, uint32_t c, uint32_t size, bool main_node = false){
+void print_QNodes(std::ostream& os, const game_state& gs,
+    uint32_t r, uint32_t c, uint32_t size,
+    bool main_node, int c_spaces){
+
     bool same_type = true;
     cell_type type = gs(r, c);
     for (uint32_t i=r; i<r+size && same_type; i++){
@@ -777,6 +780,9 @@ void print_QNodes(std::ostream& os, const game_state& gs, uint32_t r, uint32_t c
                 same_type = false;
         }
     }
+
+    std::string spaces(c_spaces, '\t');
+
     if (same_type){
         std::string type_name;
         if (type==cell_type::empty) type_name = "empty";
@@ -789,14 +795,20 @@ void print_QNodes(std::ostream& os, const game_state& gs, uint32_t r, uint32_t c
         else if (type==cell_type::ghost3) type_name = "ghost3";
         else if (type==cell_type::ghost4) type_name = "ghost4";
         else throw pacman_exception("[ERROR]: invalid cell_type");
-        os << "<node type=\"" << type_name << "\"/>";
+        os << spaces << "<node type=\"" << type_name << "\"/>" << std::endl;
     } else {
-        if (!main_node) os << "<node>";
-        print_QNodes(os, gs, r, c, size/2, false);
-        print_QNodes(os, gs, r, c+(size/2), size/2, false);
-        print_QNodes(os, gs, r+(size/2), c, size/2, false);
-        print_QNodes(os, gs, r+(size/2), c+(size/2), size/2, false);
-        if (!main_node) os << "</node>";
+        if (!main_node){
+            os << spaces << "<node>" << std::endl;
+            c_spaces++;
+        }
+        print_QNodes(os, gs, r, c, size/2, false, c_spaces);
+        print_QNodes(os, gs, r, c+(size/2), size/2, false, c_spaces);
+        print_QNodes(os, gs, r+(size/2), c, size/2, false, c_spaces);
+        print_QNodes(os, gs, r+(size/2), c+(size/2), size/2, false, c_spaces);
+        if (!main_node){
+            os << spaces << "</node>" << std::endl;
+            c_spaces--;
+        }
     }
 }
 
@@ -900,18 +912,18 @@ std::istream& operator>>(std::istream& is, pacman& g){
 std::ostream& operator<<(std::ostream& os, game_state const& gs){
     if (!gs.get_score() && !gs.get_lives() && !gs.get_size() &&
         !gs.get_pellets_left() && !gs.get_panic_countdown()){
-        return os << "<game_state score=\"0\" lives=\"0\" size=\"0\" pellets_left=\"0\" panic_countdown=\"0\"/>"
+        return os << "\t<game_state score=\"0\" lives=\"0\" size=\"0\" pellets_left=\"0\" panic_countdown=\"0\"/>"
             << std::endl;
     }
-    os << "<game_state score=\"" << gs.get_score() <<
+    os << "\t<game_state score=\"" << gs.get_score() <<
         "\" lives=\"" << gs.get_lives() <<
         "\" size=\"" << gs .get_size() << "\" pellets_left=\"" << gs.get_pellets_left() <<
         "\" panic_countdown=\"" << gs.get_panic_countdown() << "\">" <<
         std::endl;
 
-    print_QNodes(os, gs, 0, 0, gs.get_size(), true);
+    print_QNodes(os, gs, 0, 0, gs.get_size(), true, 2);
 
-    os << "</game_state>";
+    os << "\t</game_state>" << std::endl;
 
     return os;
 }
