@@ -690,23 +690,107 @@ bool end_of_pacman(std::istream& is){
     return false;
 }
 
-void skip_node(std::istream& is){
-    std::string s;
+int get_att_value(std::istream& is, std::string& name){
+    name.clear();
     char ch=0;
-    is >> s;
 
-    if (s == "<node"){
+    is >> std::ws;
+
+    while (is.get(ch)){
+        if (!(std::isalnum(ch) || ch == '_')){
+            is.putback(ch);
+            break;
+        }
+        name+=ch;
+    }
+
+    is >> ch; check(ch, '=');
+    is >> ch; check(ch, '"');
+
+    int val;
+    is >> val;
+    is >> ch; check(ch, '"');
+
+    return val;
+}
+
+void get_node_type(std::istream& is, std::string& type){
+    type.clear();
+    char ch=0;
+    is >> std::ws;
+
+    std::string att;
+    while (is.get(ch)){
+        if (!std::isalnum(ch)){
+            is.putback(ch);
+            break;
+        }
+        att+=ch;
+    }
+    if (att != "type")
+        throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"type=\" but given: \"" +att+ "\"");
+
+    is >> ch; check(ch, '=');
+    is >> ch; check(ch, '"');
+
+    is >> std::ws;
+    while (is.get(ch)){
+        if (!(std::isalnum(ch) || ch == '_')){
+            is.putback(ch);
+            break;
+        }
+        type+=ch;
+    }
+    is >> ch; check(ch, '"');
+    is >> ch; check(ch, '/');
+    is >> ch; check(ch, '>');
+}
+
+void validate_tag(std::istream& is, std::string& tag){
+    tag.clear();
+    char ch=0;
+    is >> ch; check(ch, '<');
+    tag += '<';
+    if(is.peek()=='/'){
+        is >> ch;
+        tag+=ch;
+    }
+
+    while (is.get(ch) && (std::isalnum(ch) || ch == '_')){
+        tag+=ch;
+    }
+
+    if (ch == '>'){
+        tag += ch;
+    } else if (ch == '/'){
+        is >> ch; check(ch, '>');
+        tag += "/>";
+    } else if (ch == '>'){
+        tag += '>';
+    } else if (std::isspace(ch)) {
+        is.putback(ch);
+    } else {
+        throw pacman_exception("[ERROR]: invalid tags in xml");
+    }
+}
+
+void skip_node(std::istream& is){
+    std::string tag;
+    char ch=0;
+    validate_tag(is, tag);
+
+    if (tag == "<node"){
         while (is.get(ch)){
             if (ch == '>') break;
         }
-    } else if (s =="<node>"){
+    } else if (tag =="<node>"){
         skip_node(is);
         skip_node(is);
         skip_node(is);
         skip_node(is);
-        is >> s;
+        validate_tag(is, tag);
     } else {
-        throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"<game_state\" but given: \"" +s+ "\"");
+        throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"<node\" but given: \"" +tag+ "\"");
     }
 }
 
@@ -719,51 +803,40 @@ QNode => <node type="T"/> | <node> QNode QNode QNode QNode </node>
 */
 
 void QNodes(std::istream& is, game_state& gs, uint32_t r, uint32_t c, uint32_t size){
-    std::string s;
-    char ch=0;
-    is >> s;
+    std::string tag;
+    validate_tag(is, tag);
 
-    if (s == "<node"){
-        s.clear();
-        std::getline(is>>std::ws, s, '"');
-        if (s != "type=")
-            throw pacman_exception("[ERROR]: invalid attributes in xml, expected: \"type=\" but given: \"" +s+ "\"");
-
-        s.clear();
-        std::getline(is>>std::ws, s, '"');
-
-        is >> ch; check(ch, '/');
-        is >> ch; check(ch, '>');
-
+    if (tag == "<node"){
         cell_type type;
+        std::string type_str;
+        get_node_type(is, type_str);
 
-        if (s=="empty") type = cell_type::empty;
-        else if (s=="wall") type = cell_type::wall;
-        else if (s=="pellet") type = cell_type::pellet;
-        else if (s=="power_pellet") type = cell_type::power_pellet;
-        else if (s=="pacman") type = cell_type::pacman;
-        else if (s=="ghost1") type = cell_type::ghost1;
-        else if (s=="ghost2") type = cell_type::ghost2;
-        else if (s=="ghost3") type = cell_type::ghost3;
-        else if (s=="ghost4") type = cell_type::ghost4;
-        else throw pacman_exception("[ERROR]: invalid cell_type: \"" + s + "\"");
+        if (type_str=="empty") type = cell_type::empty;
+        else if (type_str=="wall") type = cell_type::wall;
+        else if (type_str=="pellet") type = cell_type::pellet;
+        else if (type_str=="power_pellet") type = cell_type::power_pellet;
+        else if (type_str=="pacman") type = cell_type::pacman;
+        else if (type_str=="ghost1") type = cell_type::ghost1;
+        else if (type_str=="ghost2") type = cell_type::ghost2;
+        else if (type_str=="ghost3") type = cell_type::ghost3;
+        else if (type_str=="ghost4") type = cell_type::ghost4;
+        else throw pacman_exception("[ERROR]: invalid cell_type: \"" + type_str + "\"");
 
         for (uint32_t i=r; i<r+size; i++){
             for (uint32_t j=c; j<c+size; j++){
                 gs(i, j) = type;
             }
         }
-    } else if (s == "<node>"){
+    } else if (tag == "<node>"){
         QNodes(is, gs, r, c, size/2);
         QNodes(is, gs, r, c+(size/2), size/2);
         QNodes(is, gs, r+(size/2), c, size/2);
         QNodes(is, gs, r+(size/2), c+(size/2), size/2);
 
-        is>>s;
-        if(s!="</node>")
-            throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"</node>\" but given: \"" +s+ "\"");
-    } else
-        throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"<node\" but given: \"" +s+ "\"");
+        validate_tag(is, tag);
+        if(tag!="</node>")
+            throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"</node>\" but given: \"" +tag+ "\"");
+    }
 }
 
 void print_QNodes(std::ostream& os, const game_state& gs,
@@ -811,32 +884,30 @@ void print_QNodes(std::ostream& os, const game_state& gs,
 }
 
 std::istream& operator>>(std::istream& is, game_state& gs){
-    std::string s;
+    std::string tag;
+    std::string att;
     char c=0;
-    is >> s;
-    if (s != "<game_state")
-        throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"<game_state\" but given: \"" +s+ "\"");
+    validate_tag(is, tag);
+
+    if (tag != "<game_state")
+        throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"<game_state\" but given: \"" +tag+ "\"");
 
     for (int i=0; i<5; i++){
-        s.clear();
-        int val = 0;
-        std::getline(is>>std::ws, s, '"');
+        att.clear();
+        int val = get_att_value(is, att);
 
-        is >> val >> c;
-        check (c, '"');
-
-        if (s == "score=")
+        if (att == "score")
             gs.set_score(val);
-        else if (s == "lives=")
+        else if (att == "lives")
             gs.set_lives(val);
-        else if (s == "size=")
+        else if (att == "size")
             gs.set_size(val);
-        else if (s == "pellets_left=")
+        else if (att == "pellets_left")
             gs.set_pellets_left(val);
-        else if (s == "panic_countdown=")
+        else if (att == "panic_countdown")
             gs.set_panic_countdown(val);
         else
-            throw pacman_exception("[ERROR]: invalid attributes in xml: \"" +s+ "\"");
+            throw pacman_exception("[ERROR]: invalid attributes in xml: \"" +att+ "\"");
     }
 
     is >> c;
@@ -850,9 +921,7 @@ std::istream& operator>>(std::istream& is, game_state& gs){
     std::streampos start = is.tellg();
     skip_node(is);
 
-    std::string tag;
-    is >> tag;
-
+    validate_tag(is, tag);
     is.clear();
     is.seekg(start);
 
@@ -866,9 +935,9 @@ std::istream& operator>>(std::istream& is, game_state& gs){
         QNodes(is, gs, size, size, size);
     }
 
-    is >> s;
-    if (s != "</game_state>" && s != "/>")
-        throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"</game_state>\" or \"/>\" but given: \"" +s+ "\"");
+    validate_tag(is, tag);
+    if (tag != "</game_state>" && tag != "/>")
+        throw pacman_exception("[ERROR]: invalid tags in xml, expected: \"</game_state>\" or \"/>\" but given: \"" +tag+ "\"");
 
     return is;
 }
