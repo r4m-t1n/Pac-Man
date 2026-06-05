@@ -511,11 +511,25 @@ uint32_t ghosts_score_before_eat(const game_state& gs){
     return scores;
 }
 
+void reset_ghosts(game_state& gs, cell_type ghost_type,
+    uint32_t row, uint32_t col){
+
+    uint32_t size = gs.get_size();
+    for (uint32_t i=0; i<size; i++){
+        for (uint32_t j=0; j<size; j++){
+            if (gs(i, j) == ghost_type){
+                if (i==row && j==col) return;
+                std::swap(gs(i, j), gs(row, col));
+                return;
+            }
+        }
+    }
+}
+
 void reset_characters(game_state& gs){
     uint32_t size = gs.get_size();
 
-    int i_indices[4] = {-1, -1, -1, -1};
-    int j_indices[4] = {-1, -1, -1, -1};
+    bool ghosts[4] = {0, 0, 0, 0};
 
     for (uint32_t i=0; i<size; i++){
         for (uint32_t j=0; j<size; j++){
@@ -524,20 +538,16 @@ void reset_characters(game_state& gs){
                     gs(i, j) = cell_type::empty;
                     break;
                 case cell_type::ghost1:
-                    i_indices[0] = i;
-                    j_indices[0] = j;
+                    ghosts[0] = true;
                     break;
                 case cell_type::ghost2:
-                    i_indices[1] = i;
-                    j_indices[1] = j;
+                    ghosts[1] = true;
                     break;
                 case cell_type::ghost3:
-                    i_indices[2] = i;
-                    j_indices[2] = j;
+                    ghosts[2] = true;
                     break;
                 case cell_type::ghost4:
-                    i_indices[3] = i;
-                    j_indices[3] = j;
+                    ghosts[3] = true;
                     break;
                 default:
                     break;
@@ -545,23 +555,10 @@ void reset_characters(game_state& gs){
         }
     }
 
-    int c = 0;
-
-    if (i_indices[c] != -1)
-        std::swap(gs(i_indices[c], j_indices[c]), gs(0, 0));
-    c++;
-
-    if (i_indices[c] != -1)
-        std::swap(gs(i_indices[c], j_indices[c]), gs(0, size-1));
-    c++;
-
-    if (i_indices[c] != -1)
-        std::swap(gs(i_indices[c], j_indices[c]), gs(size-1, 0));
-    c++;
-
-    if (i_indices[c] != -1)
-        std::swap(gs(i_indices[c], j_indices[c]), gs(size-1, size-1));
-    c++;
+    if (ghosts[0]) reset_ghosts(gs, cell_type::ghost1, 0, 0);
+    if (ghosts[1]) reset_ghosts(gs, cell_type::ghost2, 0, size-1);
+    if (ghosts[2]) reset_ghosts(gs, cell_type::ghost3, size-1, 0);
+    if (ghosts[3]) reset_ghosts(gs, cell_type::ghost4, size-1, size-1);
 
     if (gs(size/2, size/2) == cell_type::pellet)
         collect_pellets(gs);
