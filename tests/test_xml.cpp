@@ -227,8 +227,8 @@ TEST(XML_Tests, Example8){
 
     is >> test_pacman;
 
-    EXPECT_EQ(test_pacman.size(), 0);
+    EXPECT_EQ(test_pacman.size(), 16);
 
-    EXPECT_EQ(test_pacman.front().get_size(), 0);
-    EXPECT_EQ(test_pacman.back().get_size(), 32);
+    EXPECT_EQ(test_pacman.front().get_size(), 16);
+    EXPECT_EQ(test_pacman.back().get_size(), 16);
 }

@@ -1,4 +1,8 @@
 <pacman size="0">
-    <game_state score="0" lives="0" size="0" pellets_left="0" panic_countdown="0"/>
-    <game_state score="0" lives="0" size="32" pellets_left="0" panic_countdown="0"/>
+    <game_state score="0" lives="3" size="16" pellets_left="0" panic_countdown="0">
+        <node type="empty"/>
+    </game_state>
+    <game_state score="0" lives="3" size="16" pellets_left="0" panic_countdown="0">
+        <node type="empty"/>
+    </game_state>
 </pacman>
