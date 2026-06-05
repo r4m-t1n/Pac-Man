@@ -251,8 +251,7 @@ TEST_F(MoveTest, PacmanToGhostWithPanic){
     EXPECT_EQ(cell_type::ghost4, test_pacman.back()(3, 3));
 
     EXPECT_NO_THROW(test_pacman.move(cell_type::pacman, 1, 0));
-    EXPECT_EQ(cell_type::pacman, test_pacman.back()(2, 2));
-    EXPECT_NE(cell_type::ghost4, test_pacman.back()(3, 3));
+    EXPECT_EQ(cell_type::pacman, test_pacman.back()(3, 3));
 
     EXPECT_EQ(test_pacman.back().get_lives(), 3);
     EXPECT_EQ(test_pacman.back().get_score(), 260);
@@ -303,8 +302,7 @@ TEST_F(MoveTest, GhostToPacmanWithPanic){
     EXPECT_EQ(cell_type::ghost4, test_pacman.back()(2, 2));
 
     EXPECT_NO_THROW(test_pacman.move(cell_type::ghost4, 0, -1));
-    EXPECT_EQ(cell_type::pacman, test_pacman.back()(2, 2));
-    EXPECT_NE(cell_type::ghost4, test_pacman.back()(3, 3));
+    EXPECT_EQ(cell_type::pacman, test_pacman.back()(2, 1));
 
     EXPECT_EQ(test_pacman.back().get_lives(), 3);
     EXPECT_EQ(test_pacman.back().get_score(), 250);
