@@ -310,3 +310,19 @@ TEST_F(MoveTest, GhostToPacmanWithPanic){
     EXPECT_EQ(test_pacman.back().get_score(), 250);
     EXPECT_EQ(test_pacman.back().get_panic_countdown(), PANIC_RESET-3);
 }
+
+TEST_F(MoveTest, GhostsReset){
+
+    test_game_state(0, 3) = cell_type::empty;
+    test_game_state(2, 2) = cell_type::empty;
+
+    test_game_state(0, 0) = cell_type::ghost2;
+    test_game_state(1, 0) = cell_type::ghost1;
+    test_game_state(2, 0) = cell_type::pacman;
+
+    EXPECT_NO_THROW(test_pacman.move(cell_type::pacman, -1, 0));
+
+    EXPECT_EQ(test_pacman.back()(0,0), cell_type::ghost1);
+    EXPECT_EQ(test_pacman.back()(0,3), cell_type::ghost2);
+
+}
