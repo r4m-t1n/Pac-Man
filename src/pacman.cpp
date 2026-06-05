@@ -633,9 +633,10 @@ void pacman::move(cell_type who, int delta_i, int delta_j){
             );
             if (is_ghost(current_square))
                 current_square = cell_type::empty;
-            else if (current_square == cell_type::pacman)
-                next_square = cell_type::empty;
-            reset_characters(new_game_state);
+            else if (current_square == cell_type::pacman){
+                current_square = cell_type::empty;
+                next_square = cell_type::pacman;
+            }
         }
     }
 
