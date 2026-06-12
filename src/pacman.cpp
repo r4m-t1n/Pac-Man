@@ -1,6 +1,6 @@
 #include <thread>
 
-#include "../include/pacman.hpp"
+#include "pacman.hpp"
 
 constexpr auto CLEAR_SCREEN = "\033[2J";
 constexpr auto RESET_TOP_LEFT = "\033[H";
