@@ -972,6 +972,8 @@ std::istream& operator>>(std::istream& is, pacman& g){
     is >> c; check (c, '"');
     is >> c; check (c, '>');
 
+    g = pacman(size);
+
     while (!end_of_pacman(is)){
         game_state gs;
         is >> gs;
