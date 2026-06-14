@@ -181,6 +181,15 @@ TEST(PacMan, PC_ConstructorSize){
     }
 }
 
+TEST_F(ClassTest, EmptyBackFront){
+    EXPECT_NO_THROW(test_pacman.front());
+    EXPECT_NO_THROW(test_pacman.back());
+
+    pacman test_pc2;
+    EXPECT_THROW(test_pc2.front(), pacman_exception);
+    EXPECT_THROW(test_pc2.back(), pacman_exception);
+}
+
 TEST_F(ClassTest, PC_CopyConstructor){
     pacman test_pc2(test_pacman);
 

@@ -348,8 +348,18 @@ uint32_t pacman::size() const{return m_size;}
 uint32_t pacman::length() const{return m_length;}
 bool pacman::empty() const{return m_length==0;}
 
-game_state const& pacman::front() const{return m_head->gs;}
-game_state const& pacman::back() const{return m_tail->gs;}
+game_state const& pacman::front() const{
+    if (empty()){
+        throw pacman_exception("[ERROR]: pacman is empty");
+    }
+    return m_head->gs;
+}
+game_state const& pacman::back() const{
+    if (empty()){
+        throw pacman_exception("[ERROR]: pacman is empty");
+    }
+    return m_tail->gs;
+}
 
 bool pacman::operator==(pacman const& rhs) const{
     if ((m_size != rhs.m_size) ||
